@@ -1,66 +1,65 @@
-# Tugas Praktikum Pertemuan 3: Compose Multiplatform Basics - "My Profile App"
+# Tugas Praktikum 3 - My Profile App
 
-Aplikasi profil diri sederhana (**"My Profile App"**) yang dibangun menggunakan **Compose Multiplatform** dengan target Android dan Desktop, memenuhi seluruh kriteria Tugas Praktikum Minggu 3 mata kuliah **Pengembangan Aplikasi Mobile (IF25-22017) - Institut Teknologi Sumatera (ITERA)**, termasuk implementasi fitur **Bonus (+10%)**.
+**Mata Kuliah:** Pengembangan Aplikasi Mobile (IF25-22017)  
+**Institut Teknologi Sumatera (ITERA)**
+
+* **Nama:** Nadiantshva  
+* **NIM:** 123140060  
 
 ---
 
-## 📸 Tangkapan Layar (Screenshots)
+## Deskripsi Singkat
+Aplikasi "My Profile App" dibuat menggunakan Compose Multiplatform (KMP) untuk platform Android dan Desktop. Aplikasi ini menampilkan profil mahasiswa dengan tata letak komponen yang rapi, modular, dan memiliki fitur animasi interaktif.
 
-| Tampilan Utama (Default) | Tampilan Bonus Animasi (`AnimatedVisibility`) |
+---
+
+## Screenshot Aplikasi (Desktop)
+
+| Tampilan Awal | Tampilan Setelah Tombol Detail Diklik (Bonus Animasi) |
 | :---: | :---: |
-| <img src="docs/screenshots/profile_normal.png" width="300" alt="Tampilan Utama Profil" /> | <img src="docs/screenshots/profile_expanded.png" width="300" alt="Tampilan Detail Animasi" /> |
+| <img src="docs/screenshots/profile_normal.png" width="300" alt="Tampilan Awal" /> | <img src="docs/screenshots/profile_expanded.png" width="300" alt="Tampilan Detail" /> |
 
 ---
 
-## 📋 Pemenuhan Kriteria Tugas
+## Fitur & Komponen yang Diterapkan
+
+Sesuai dengan ketentuan tugas pada Pertemuan 3:
 
 ### 1. Halaman Profile
-- **Header Profil**: Menampilkan foto profil berbentuk melingkar (*circular*) ber-border rapi, nama mahasiswa, program studi, dan indikator status aktif (menggunakan `Box` + `CircleShape`).
-- **Bio / Deskripsi Singkat**: Bagian perkenalan singkat yang dikemas dalam `Card` ber-elevasi.
-- **Daftar Informasi Kontak**: Menampilkan daftar kontak (Email Kampus, Nomor Telepon, Lokasi Domisili) dengan ikon dan divider pemisah.
+* **Header:** Foto profil melingkar (*circular*) dengan garis tepi (*border*), badge status aktif, dan nama.
+* **Bio:** Deskripsi singkat mahasiswa pada kartu profil.
+* **List Informasi Kontak:** Email kampus (`nadia.123140060@student.itera.ac.id`), nomor telepon, dan lokasi domisili.
 
-### 2. Tiga Reusable Composable Functions (Modular)
-Terletak pada file [`ProfileComponents.kt`](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ProfileComponents.kt):
-1. **`ProfileHeader`**: Menerima parameter `avatarPainter`, `name`, `role`, dan `modifier`. Menggabungkan `Box`, `Image`, `Column`, dan `Text` dengan styling circular avatar dan status badge.
-2. **`InfoItem`**: Menerima parameter `iconPainter`, `label`, `value`, dan `modifier`. Menampilkan baris informasi modular dengan wadah ikon berbasis `Box`, `Row`, dan `Column`.
-3. **`ProfileCard`**: Container card modular dengan elevasi, padding, dan sudut membulat (`RoundedCornerShape(16.dp)`), menerima slot konten `@Composable ColumnScope.() -> Unit` dan judul opsional.
+### 2. Tiga Composable Functions yang Reusable
+Dibuat pada file `ProfileComponents.kt`:
+1. `ProfileHeader`: Komponen foto profil circular, nama, dan role.
+2. `InfoItem`: Komponen baris informasi kontak (icon, label, dan value).
+3. `ProfileCard`: Komponen pembungkus Card dengan elevasi dan padding.
 
 ### 3. Komponen Layout & UI yang Digunakan
-- **Layout Dasar**:
-  - `Column`: Menata alur layar utama secara vertikal dan isi konten di dalam setiap kartu.
-  - `Row`: Menata baris informasi kontak (icon + label & value) serta deretan tombol aksi.
-  - `Box`: Menumpuk elemen foto profil dan status indicator badge, serta sebagai background container icon.
-- **Komponen UI**:
-  - `Card`: Mengelompokkan bagian profil dengan elevasi lembut (`CardDefaults.cardElevation`).
-  - `Text`: Menampilkan nama, bio, label, nilai data, dan teks tombol dengan hirarki tipografi yang jelas.
-  - `Button` & `OutlinedButton`: Tombol interaktif "Hubungi Saya" (memberikan feedback pesan) dan "Lihat Detail" (toggle animasi).
-  - `Image` & `Icon`: Menampilkan ilustrasi foto profil dan vector icon murni (`ic_email`, `ic_phone`, `ic_location`, `ic_school`, `ic_code`).
-  - `HorizontalDivider`: Garis pemisah antar baris informasi kontak.
+* **Layout:** `Column` (susunan vertikal), `Row` (susunan horizontal info & tombol), dan `Box` (tumpukan foto profil dengan badge status serta latar icon).
+* **UI Components:** `Card`, `Text`, `Button`, `OutlinedButton`, `Image`, `Icon`, dan `HorizontalDivider`.
+* **Modifiers:** `size`, `clip(CircleShape)`, `border`, `padding`, `fillMaxWidth`, dan `verticalScroll`.
 
-### 🌟 4. Fitur Bonus (+10%): Implementasi Animasi (`AnimatedVisibility`)
-- Menggunakan `AnimatedVisibility` dengan transisi `fadeIn() + expandVertically()` saat muncul dan `fadeOut() + shrinkVertically()` saat ditutup.
-- Saat tombol **"Lihat Detail"** ditekan, card **"Detail Akademik & Keahlian"** akan muncul dengan animasi transisi yang mulus, dan teks tombol berubah menjadi **"Tutup Detail"**.
+### 4. Bonus (+10%): Animasi `AnimatedVisibility`
+* Menerapkan `AnimatedVisibility` dengan efek transisi `fadeIn() + expandVertically()`.
+* Saat tombol **"Lihat Detail"** ditekan, informasi akademik dan keahlian tambahan akan muncul secara halus, dan label tombol berganti menjadi **"Tutup Detail"**.
+* Tombol **"Hubungi Saya"** memberikan feedback pesan konfirmasi pengiriman pesan.
 
 ---
 
-## 🛠️ Cara Menjalankan Aplikasi
+## Cara Menjalankan
 
-### Menjalankan di Desktop (JVM)
+### Desktop
 ```bash
 ./gradlew :desktopApp:run
 ```
 
-### Menjalankan di Android
-Hubungkan perangkat Android / emulator, lalu jalankan:
+### Android
 ```bash
 ./gradlew :androidApp:installDebug
 ```
-Atau build APK debug:
+Atau build APK:
 ```bash
 ./gradlew :androidApp:assembleDebug
-```
-
-### Menjalankan Unit Tests
-```bash
-./gradlew :shared:jvmTest
 ```
