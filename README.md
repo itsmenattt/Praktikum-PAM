@@ -1,4 +1,4 @@
-# Tugas Praktikum 3 - My Profile App
+# My Profile App (Tugas Praktikum Minggu 3 & 4)
 
 **Mata Kuliah:** Pengembangan Aplikasi Mobile (IF25-22017)  
 **Institut Teknologi Sumatera (ITERA)**
@@ -8,58 +8,35 @@
 
 ---
 
-## Deskripsi Singkat
-Aplikasi "My Profile App" dibuat menggunakan Compose Multiplatform (KMP) untuk platform Android dan Desktop. Aplikasi ini menampilkan profil mahasiswa dengan tata letak komponen yang rapi, modular, dan memiliki fitur animasi interaktif.
+## Pembaruan Tugas Praktikum Minggu 4 (MVVM & State Hoisting)
+
+1. **`ProfileUiState` & `ProfileViewModel`** ([ProfileUiState.kt](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ProfileUiState.kt), [ProfileViewModel.kt](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ProfileViewModel.kt)):
+   * Menyimpan seluruh data profil (`name`, `role`, `bio`, `email`, `phone`, `location`), status mode edit, status pesan kontak, dan preferensi **`isDarkMode`** menggunakan `_uiState: MutableStateFlow<ProfileUiState>` dan `uiState: StateFlow<ProfileUiState>`.
+   * Menyediakan properti turunan (`nameError`, `emailError`, `canSave`) sebagai prinsip *minimal derived state*.
+2. **Edit Profil dengan State Hoisting** ([ProfileComponents.kt](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/ProfileComponents.kt), [App.kt](shared/src/commonMain/kotlin/com/example/myfirstkmpapp/App.kt)):
+   * Komponen `ProfileControlBar`, `ProfileInputField`, dan `EditProfileSection` bersifat **stateless**: nilai turun lewat parameter dan perubahan dikirim ke `ProfileViewModel` lewat lambda (`onNameChange`, `onSave`, `onCancel`).
+3. **Dark Mode Berbasis ViewModel dengan Animasi Transisi Warna**:
+   * Toggle `Switch` mengubah `isDarkMode` di `ProfileViewModel` dan memicu perubahan `MaterialTheme` disertai transisi `animateColorAsState`.
+4. **Unit Test** ([ProfileViewModelTest.kt](shared/src/commonTest/kotlin/com/example/myfirstkmpapp/ProfileViewModelTest.kt)): menguji toggle dark mode, validasi input edit, penyimpanan profil, dan pembatalan edit.
 
 ---
 
-## Screenshot Aplikasi (Desktop)
+## Screenshot Aplikasi
 
-| Tampilan Awal | Tampilan Setelah Tombol Detail Diklik (Bonus Animasi) |
+| Mode Terang | Mode Gelap (ViewModel) | Edit Profil (State Hoisting) |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/profile_t4_light.png" width="240" alt="Mode Terang" /> | <img src="docs/screenshots/profile_t4_dark.png" width="240" alt="Mode Gelap" /> | <img src="docs/screenshots/profile_t4_edit.png" width="240" alt="Edit Profil" /> |
+
+### Screenshot Desktop (Tugas 3)
+| Tampilan Awal | Detail Interaktif (`AnimatedVisibility`) |
 | :---: | :---: |
-| <img src="docs/screenshots/profile_normal.png" width="300" alt="Tampilan Awal" /> | <img src="docs/screenshots/profile_expanded.png" width="300" alt="Tampilan Detail" /> |
+| <img src="docs/screenshots/profile_normal.png" width="280" alt="Tampilan Awal" /> | <img src="docs/screenshots/profile_expanded.png" width="280" alt="Tampilan Detail" /> |
 
 ---
 
-## Fitur & Komponen yang Diterapkan
+## Cara Menjalankan & Menguji
 
-Sesuai dengan ketentuan tugas pada Pertemuan 3:
-
-### 1. Halaman Profile
-* **Header:** Foto profil melingkar (*circular*) dengan garis tepi (*border*), badge status aktif, dan nama.
-* **Bio:** Deskripsi singkat mahasiswa pada kartu profil.
-* **List Informasi Kontak:** Email kampus (`nadia.123140060@student.itera.ac.id`), nomor telepon, dan lokasi domisili.
-
-### 2. Tiga Composable Functions yang Reusable
-Dibuat pada file `ProfileComponents.kt`:
-1. `ProfileHeader`: Komponen foto profil circular, nama, dan role.
-2. `InfoItem`: Komponen baris informasi kontak (icon, label, dan value).
-3. `ProfileCard`: Komponen pembungkus Card dengan elevasi dan padding.
-
-### 3. Komponen Layout & UI yang Digunakan
-* **Layout:** `Column` (susunan vertikal), `Row` (susunan horizontal info & tombol), dan `Box` (tumpukan foto profil dengan badge status serta latar icon).
-* **UI Components:** `Card`, `Text`, `Button`, `OutlinedButton`, `Image`, `Icon`, dan `HorizontalDivider`.
-* **Modifiers:** `size`, `clip(CircleShape)`, `border`, `padding`, `fillMaxWidth`, dan `verticalScroll`.
-
-### 4. Bonus (+10%): Animasi `AnimatedVisibility`
-* Menerapkan `AnimatedVisibility` dengan efek transisi `fadeIn() + expandVertically()`.
-* Saat tombol **"Lihat Detail"** ditekan, informasi akademik dan keahlian tambahan akan muncul secara halus, dan label tombol berganti menjadi **"Tutup Detail"**.
-* Tombol **"Hubungi Saya"** memberikan feedback pesan konfirmasi pengiriman pesan.
-
----
-
-## Cara Menjalankan
-
-### Desktop
-```bash
-./gradlew :desktopApp:run
-```
-
-### Android
-```bash
-./gradlew :androidApp:installDebug
-```
-Atau build APK:
-```bash
-./gradlew :androidApp:assembleDebug
-```
+* Desktop: `./gradlew :desktopApp:run`
+* Android (pasang APK): `./gradlew :androidApp:installDebug`
+* Android (build APK): `./gradlew :androidApp:assembleDebug`
+* Unit Test: `./gradlew :shared:jvmTest :shared:testAndroidHostTest`

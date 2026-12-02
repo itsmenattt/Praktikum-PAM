@@ -1,6 +1,8 @@
 package com.example.myfirstkmpapp
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -13,33 +15,47 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import myfirstkmpapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
 
-import myfirstkmpapp.shared.generated.resources.*
-
 /**
- * Aplikasi "My Profile App" - Tugas Praktikum Minggu 3
- * Mengimplementasikan:
- * 1. Halaman Profil (Header Foto Circular & Nama, Bio, List Info Kontak)
- * 2. 3 Reusable Composables: ProfileHeader, InfoItem, ProfileCard
- * 3. Layout: Column, Row, Box
- * 4. UI Components: Card, Text, Button, OutlinedButton, Image, Icon, Divider
- * 5. Bonus (+10%): Animasi AnimatedVisibility untuk detail interaktif
+ * Aplikasi "My Profile App" - Tugas Praktikum Minggu 4 (MVVM + State Hoisting + Dark Mode).
  */
 @Composable
 @Preview
-fun App() {
-    MaterialTheme {
-        // State interaktivitas tombol toggle detail (Bonus animasi) dan pesan kontak
-        var isDetailsExpanded by remember { mutableStateOf(false) }
-        var contactStatusMessage by remember { mutableStateOf<String?>(null) }
-        val scrollState = rememberScrollState()
+fun App(viewModel: ProfileViewModel = viewModel { ProfileViewModel() }) {
+    val uiState by viewModel.uiState.collectAsState()
+    val scrollState = rememberScrollState()
 
+    val baseScheme = if (uiState.isDarkMode) darkColorScheme() else lightColorScheme()
+    val backgroundColor by animateColorAsState(
+        targetValue = if (uiState.isDarkMode) Color(0xFF0F172A) else Color(0xFFF8FAFC),
+        animationSpec = tween(durationMillis = 350),
+    )
+    val surfaceColor by animateColorAsState(
+        targetValue = if (uiState.isDarkMode) Color(0xFF1E293B) else Color(0xFFFFFFFF),
+        animationSpec = tween(durationMillis = 350),
+    )
+    val onSurfaceColor by animateColorAsState(
+        targetValue = if (uiState.isDarkMode) Color(0xFFF1F5F9) else Color(0xFF0F172A),
+        animationSpec = tween(durationMillis = 350),
+    )
+
+    MaterialTheme(
+        colorScheme = baseScheme.copy(
+            background = backgroundColor,
+            surface = surfaceColor,
+            onBackground = onSurfaceColor,
+            onSurface = onSurfaceColor,
+        )
+    ) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
@@ -53,17 +69,48 @@ fun App() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // 1. Header Profil (Reusable Composable 1)
-                ProfileHeader(
-                    avatarPainter = painterResource(Res.drawable.avatar_profile),
-                    name = "Nadiantshva",
-                    role = "Mahasiswa Teknik Informatika - ITERA"
+                ProfileControlBar(
+                    isDarkMode = uiState.isDarkMode,
+                    isEditing = uiState.isEditing,
+                    onDarkModeChange = viewModel::setDarkMode,
+                    onEditClick = viewModel::startEditing
                 )
 
-                // 2. Card Bio / Deskripsi Singkat (Reusable Composable 3)
+                ProfileHeader(
+                    avatarPainter = painterResource(Res.drawable.avatar_profile),
+                    name = uiState.name,
+                    role = uiState.role
+                )
+
+                AnimatedVisibility(
+                    visible = uiState.isEditing,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically()
+                ) {
+                    EditProfileSection(
+                        name = uiState.editName,
+                        role = uiState.editRole,
+                        bio = uiState.editBio,
+                        email = uiState.editEmail,
+                        phone = uiState.editPhone,
+                        location = uiState.editLocation,
+                        nameError = uiState.nameError,
+                        emailError = uiState.emailError,
+                        canSave = uiState.canSave,
+                        onNameChange = viewModel::updateEditName,
+                        onRoleChange = viewModel::updateEditRole,
+                        onBioChange = viewModel::updateEditBio,
+                        onEmailChange = viewModel::updateEditEmail,
+                        onPhoneChange = viewModel::updateEditPhone,
+                        onLocationChange = viewModel::updateEditLocation,
+                        onSave = viewModel::saveProfile,
+                        onCancel = viewModel::cancelEditing
+                    )
+                }
+
                 ProfileCard(title = "Tentang Saya") {
                     Text(
-                        text = "Mahasiswa Teknik Informatika di Institut Teknologi Sumatera (ITERA). Tertarik pada Software Engineering dan saat ini sedang mempelajari Mobile App Development menggunakan Compose Multiplatform.",
+                        text = uiState.bio,
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -71,12 +118,11 @@ fun App() {
                     )
                 }
 
-                // 3. Card Daftar Informasi Kontak (Reusable Composable 3 & 2)
                 ProfileCard(title = "Informasi Kontak") {
                     InfoItem(
                         iconPainter = painterResource(Res.drawable.ic_email),
                         label = "Email Kampus",
-                        value = "nadia.123140060@student.itera.ac.id"
+                        value = uiState.email
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 4.dp),
@@ -85,7 +131,7 @@ fun App() {
                     InfoItem(
                         iconPainter = painterResource(Res.drawable.ic_phone),
                         label = "Nomor Telepon",
-                        value = "+62 812-3456-7890"
+                        value = uiState.phone
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = 4.dp),
@@ -94,40 +140,34 @@ fun App() {
                     InfoItem(
                         iconPainter = painterResource(Res.drawable.ic_location),
                         label = "Lokasi Domisili",
-                        value = "Lampung Selatan, Indonesia"
+                        value = uiState.location
                     )
                 }
 
-                // 4. Tombol Aksi (Row, Button & OutlinedButton)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Tombol Hubungi Saya
                     Button(
-                        onClick = {
-                            contactStatusMessage = "Pesan siap dikirim ke nadia.123140060@student.itera.ac.id!"
-                        },
+                        onClick = viewModel::sendContactMessage,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text("Hubungi Saya")
                     }
 
-                    // Tombol Toggle Animasi (Bonus +10%)
                     OutlinedButton(
-                        onClick = { isDetailsExpanded = !isDetailsExpanded },
+                        onClick = viewModel::toggleDetails,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text(if (isDetailsExpanded) "Tutup Detail" else "Lihat Detail")
+                        Text(if (uiState.isDetailsExpanded) "Tutup Detail" else "Lihat Detail")
                     }
                 }
 
-                // Notifikasi feedback singkat saat tombol hubungi ditekan
-                if (contactStatusMessage != null) {
+                uiState.contactStatusMessage?.let { statusMessage ->
                     Text(
-                        text = contactStatusMessage!!,
+                        text = statusMessage,
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Medium,
@@ -136,9 +176,8 @@ fun App() {
                     )
                 }
 
-                // 5. BONUS: Animasi interaktif menggunakan AnimatedVisibility (+10%)
                 AnimatedVisibility(
-                    visible = isDetailsExpanded,
+                    visible = uiState.isDetailsExpanded,
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically()
                 ) {

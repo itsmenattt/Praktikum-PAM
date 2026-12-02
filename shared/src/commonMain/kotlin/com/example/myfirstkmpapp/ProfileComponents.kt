@@ -1,5 +1,6 @@
 package com.example.myfirstkmpapp
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -156,6 +157,7 @@ fun ProfileCard(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
         ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
         elevation = CardDefaults.cardElevation(
             defaultElevation = 2.dp
         )
@@ -175,6 +177,157 @@ fun ProfileCard(
                 Spacer(modifier = Modifier.height(12.dp))
             }
             content()
+        }
+    }
+}
+
+/**
+ * Reusable Composable 4 (Tugas 4): ProfileControlBar
+ * Bar kontrol stateless untuk mengubah mode gelap dan membuka form edit profil.
+ */
+@Composable
+fun ProfileControlBar(
+    isDarkMode: Boolean,
+    isEditing: Boolean,
+    onDarkModeChange: (Boolean) -> Unit,
+    onEditClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Switch(
+                checked = isDarkMode,
+                onCheckedChange = onDarkModeChange
+            )
+            Text(
+                text = if (isDarkMode) "Mode Gelap" else "Mode Terang",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        OutlinedButton(
+            onClick = onEditClick,
+            enabled = !isEditing,
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Text(if (isEditing) "Sedang Mengedit" else "Edit Profil")
+        }
+    }
+}
+
+/**
+ * Reusable Composable 5 (Tugas 4): ProfileInputField
+ * Kolom input stateless dengan state hoisting (value turun, onValueChange naik).
+ */
+@Composable
+fun ProfileInputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    errorMessage: String? = null,
+    singleLine: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        isError = errorMessage != null,
+        supportingText = errorMessage?.let { { Text(it) } },
+        singleLine = singleLine,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp)
+    )
+}
+
+/**
+ * Form edit profil berbasis state hoisting sepenuhnya, tanpa state lokal di dalamnya.
+ */
+@Composable
+fun EditProfileSection(
+    name: String,
+    role: String,
+    bio: String,
+    email: String,
+    phone: String,
+    location: String,
+    nameError: String?,
+    emailError: String?,
+    canSave: Boolean,
+    onNameChange: (String) -> Unit,
+    onRoleChange: (String) -> Unit,
+    onBioChange: (String) -> Unit,
+    onEmailChange: (String) -> Unit,
+    onPhoneChange: (String) -> Unit,
+    onLocationChange: (String) -> Unit,
+    onSave: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ProfileCard(title = "Edit Profil", modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            ProfileInputField(
+                value = name,
+                onValueChange = onNameChange,
+                label = "Nama Lengkap",
+                errorMessage = nameError
+            )
+            ProfileInputField(
+                value = role,
+                onValueChange = onRoleChange,
+                label = "Peran / Program Studi"
+            )
+            ProfileInputField(
+                value = bio,
+                onValueChange = onBioChange,
+                label = "Tentang Saya",
+                singleLine = false
+            )
+            ProfileInputField(
+                value = email,
+                onValueChange = onEmailChange,
+                label = "Email Kampus",
+                errorMessage = emailError
+            )
+            ProfileInputField(
+                value = phone,
+                onValueChange = onPhoneChange,
+                label = "Nomor Telepon"
+            )
+            ProfileInputField(
+                value = location,
+                onValueChange = onLocationChange,
+                label = "Lokasi Domisili"
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onCancel,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Batal")
+                }
+                Button(
+                    onClick = onSave,
+                    enabled = canSave,
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Simpan")
+                }
+            }
         }
     }
 }
